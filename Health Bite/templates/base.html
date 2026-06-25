@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Bite – Health-Aware Food Delivery{% endblock %}</title>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    
+    <!-- Alert / Toast Container -->
+    <div id="toast-container" class="alert-container">
+        <!-- Flashed Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, msg in messages %}
+                    <div class="alert-toast show {% if category == 'error' %}error{% else %}success{% endif %}">
+                        <span class="toast-message">{{ msg }}</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <a href="{{ url_for('index') }}" class="logo-container">
+            <div class="logo-icon">S</div>
+            <span class="logo-text">Smart<span>Bite</span></span>
+        </a>
+        
+        <nav class="nav-links">
+            <li class="nav-item {% if active_page == 'home' %}active{% endif %}">
+                <a href="{{ url_for('index') }}">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Home</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'profile' %}active{% endif %}">
+                <a href="{{ url_for('profile') }}">
+                    <i class="fa-solid fa-user"></i>
+                    <span>My Profile</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'health' %}active{% endif %}">
+                <a href="{{ url_for('health_plan') }}">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span>Health Plan</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'dietplan' %}active{% endif %}">
+                <a href="{{ url_for('diet_plan') if session.get('user_id') else url_for('auth') }}">
+                    <i class="fa-solid fa-plate-wheat"></i>
+                    <span>Diet Plan</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'restaurants' %}active{% endif %}">
+                <a href="{{ url_for('restaurants') }}">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Restaurants</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'cart' %}active{% endif %}">
+                <a href="{{ url_for('cart') }}">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span>Cart</span>
+                    {% if session.get('cart_count', 0) > 0 %}
+                        <span class="cart-badge">{{ session.cart_count }}</span>
+                    {% else %}
+                        <span class="cart-badge" style="display: none;">0</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'orders' %}active{% endif %}">
+                <a href="{{ url_for('orders') }}">
+                    <i class="fa-solid fa-receipt"></i>
+                    <span>My Orders</span>
+                </a>
+            </li>
+            <li class="nav-item {% if active_page == 'feedback' %}active{% endif %}">
+                <a href="{{ url_for('feedback') }}">
+                    <i class="fa-solid fa-star"></i>
+                    <span>Feedback</span>
+                </a>
+            </li>
+        </nav>
+        
+        {% if session.get('user_id') %}
+        <div class="sidebar-footer">
+            <div class="user-profile-summary">
+                <div class="avatar">
+                    {{ session.get('user_name', 'U')[0] | upper }}
+                </div>
+                <div class="user-info-text">
+                    <div class="user-name">{{ session.get('user_name', 'Guest User') }}</div>
+                    <div class="user-role">
+                        {% if session.get('user_goal') %}
+                            Goal: {{ session.get('user_goal') }}
+                        {% else %}
+                            No Health Plan
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <li class="nav-item" style="list-style: none;">
+                <a href="{{ url_for('logout') }}" style="color: #EF4444; background: none;">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </div>
+        {% else %}
+        <div class="sidebar-footer">
+            <li class="nav-item" style="list-style: none;">
+                <a href="{{ url_for('auth') }}">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Login / Register</span>
+                </a>
+            </li>
+            <li class="nav-item" style="list-style: none;">
+                <a href="{{ url_for('admin_login') }}" style="color:var(--text-muted); font-size:0.85rem;">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Admin Panel</span>
+                </a>
+            </li>
+        </div>
+        {% endif %}
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="search-container">
+                {% if active_page == 'home' %}
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="food-search" class="search-input" placeholder="Search foods or restaurants...">
+                {% endif %}
+            </div>
+            
+            <div class="header-actions">
+                <a href="{{ url_for('cart') }}" class="cart-icon-btn">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    {% if session.get('cart_count', 0) > 0 %}
+                        <span class="cart-badge">{{ session.cart_count }}</span>
+                    {% else %}
+                        <span class="cart-badge" style="display: none;">0</span>
+                    {% endif %}
+                </a>
+                
+                {% if session.get('user_id') %}
+                    <div class="avatar" style="width: 35px; height: 35px; font-size: 0.85rem;">
+                        {{ session.get('user_name', 'U')[0] | upper }}
+                    </div>
+                {% else %}
+                    <a href="{{ url_for('auth') }}" class="add-cart-btn" style="text-decoration: none; padding: 0.4rem 1rem;">
+                        Login
+                    </a>
+                {% endif %}
+            </div>
+        </header>
+        
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Custom App Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin – Smart Bite{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --admin-bg: #0F172A;
+            --admin-sidebar: #1E293B;
+            --admin-card: #1E293B;
+            --admin-border: #334155;
+            --admin-text: #E2E8F0;
+            --admin-muted: #94A3B8;
+            --admin-accent: #FF5200;
+            --admin-green: #10B981;
+            --admin-blue: #3B82F6;
+            --admin-yellow: #F59E0B;
+            --admin-red: #EF4444;
+            --font-main: 'Outfit', sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-main); background: var(--admin-bg); color: var(--admin-text); min-height: 100vh; display: flex; }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: 250px; min-height: 100vh; background: var(--admin-sidebar);
+            border-right: 1px solid var(--admin-border);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+        }
+        .admin-logo { padding: 1.5rem; border-bottom: 1px solid var(--admin-border); }
+        .admin-logo h2 { font-size: 1.3rem; color: var(--admin-accent); font-weight: 800; }
+        .admin-logo span { font-size: 0.75rem; color: var(--admin-muted); display: block; }
+
+        .admin-nav { flex: 1; padding: 1rem 0; overflow-y: auto; }
+        .admin-nav-item {
+            display: flex; align-items: center; gap: 0.85rem;
+            padding: 0.75rem 1.5rem; color: var(--admin-muted);
+            text-decoration: none; font-size: 0.95rem; font-weight: 500;
+            transition: all 0.2s;
+        }
+        .admin-nav-item:hover, .admin-nav-item.active {
+            background: rgba(255,255,255,0.07);
+            color: var(--admin-text); border-left: 3px solid var(--admin-accent);
+        }
+        .admin-nav-item i { width: 20px; text-align: center; }
+        .admin-nav-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--admin-muted); padding: 1rem 1.5rem 0.5rem; }
+
+        .admin-footer { padding: 1.5rem; border-top: 1px solid var(--admin-border); }
+        .admin-logout { display: flex; align-items: center; gap: 0.75rem; color: var(--admin-red); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .admin-logout:hover { opacity: 0.8; }
+
+        /* Main content */
+        .admin-main { margin-left: 250px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+        .admin-topbar {
+            background: var(--admin-sidebar); border-bottom: 1px solid var(--admin-border);
+            padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .admin-topbar h1 { font-size: 1.4rem; font-weight: 700; }
+        .admin-badge { background: var(--admin-accent); color: white; padding: 0.35rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        .admin-content { padding: 2rem; flex: 1; }
+
+        /* Cards */
+        .admin-card { background: var(--admin-card); border: 1px solid var(--admin-border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .admin-card h2 { font-size: 1.15rem; margin-bottom: 1.25rem; color: var(--admin-text); font-weight: 700; }
+
+        /* Stats */
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--admin-card); border: 1px solid var(--admin-border); border-radius: 14px; padding: 1.25rem; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 0.75rem; }
+        .stat-value { font-size: 2rem; font-weight: 900; line-height: 1; }
+        .stat-label { font-size: 0.8rem; color: var(--admin-muted); margin-top: 0.25rem; }
+
+        /* Table */
+        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .admin-table th { text-align: left; padding: 0.85rem 1rem; background: rgba(255,255,255,0.04); color: var(--admin-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .admin-table td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--admin-border); vertical-align: middle; }
+        .admin-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .admin-table tr:last-child td { border-bottom: none; }
+
+        /* Badges */
+        .status-badge { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .status-pending  { background: rgba(245,158,11,0.15); color: var(--admin-yellow); }
+        .status-accepted { background: rgba(59,130,246,0.15); color: var(--admin-blue); }
+        .status-preparing{ background: rgba(168,85,247,0.15); color: #A855F7; }
+        .status-ready    { background: rgba(16,185,129,0.2); color: var(--admin-green); }
+        .status-delivery { background: rgba(99,102,241,0.15); color: #818CF8; }
+        .status-delivered{ background: rgba(16,185,129,0.15); color: var(--admin-green); }
+
+        /* Buttons */
+        .btn-admin { padding: 0.5rem 1.1rem; border-radius: 8px; font-weight: 600; font-size: 0.85rem; cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 0.4rem; text-decoration: none; transition: opacity 0.2s; }
+        .btn-admin:hover { opacity: 0.85; }
+        .btn-primary { background: var(--admin-accent); color: white; }
+        .btn-green   { background: var(--admin-green); color: white; }
+        .btn-red     { background: var(--admin-red); color: white; }
+        .btn-blue    { background: var(--admin-blue); color: white; }
+        .btn-ghost   { background: rgba(255,255,255,0.07); color: var(--admin-text); border: 1px solid var(--admin-border); }
+
+        /* Form controls */
+        .admin-input {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--admin-border);
+            color: var(--admin-text); border-radius: 8px; padding: 0.7rem 1rem;
+            font-size: 0.9rem; width: 100%; font-family: var(--font-main);
+            transition: border-color 0.2s;
+        }
+        .admin-input:focus { outline: none; border-color: var(--admin-accent); }
+        .admin-select { appearance: none; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .form-group-admin { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group-admin label { font-size: 0.82rem; color: var(--admin-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Toast */
+        #admin-toast { position: fixed; bottom: 2rem; right: 2rem; z-index: 999; display: flex; flex-direction: column; gap: 0.5rem; }
+        .admin-toast-item { padding: 0.85rem 1.25rem; border-radius: 10px; font-size: 0.9rem; animation: slideInRight 0.3s ease; }
+        .admin-toast-success { background: #064E3B; border: 1px solid var(--admin-green); color: #6EE7B7; }
+        .admin-toast-error { background: #7F1D1D; border: 1px solid var(--admin-red); color: #FCA5A5; }
+        @keyframes slideInRight { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .admin-sidebar { width: 60px; }
+            .admin-sidebar .admin-logo h2,
+            .admin-sidebar .admin-logo span,
+            .admin-sidebar .admin-nav-label,
+            .admin-sidebar .admin-nav-item span,
+            .admin-sidebar .admin-logout span { display: none; }
+            .admin-nav-item { justify-content: center; padding: 0.85rem; }
+            .admin-main { margin-left: 60px; }
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<aside class="admin-sidebar">
+    <div class="admin-logo">
+        <h2><i class="fa-solid fa-shield-halved"></i> Admin</h2>
+        <span>Smart Bite Control Panel</span>
+    </div>
+    <nav class="admin-nav">
+        <div class="admin-nav-label">Main</div>
+        <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item {% if active_admin == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+        </a>
+        <div class="admin-nav-label">Manage</div>
+        <a href="{{ url_for('admin_users') }}" class="admin-nav-item {% if active_admin == 'users' %}active{% endif %}">
+            <i class="fa-solid fa-users"></i><span>Users</span>
+        </a>
+        <a href="{{ url_for('admin_restaurants') }}" class="admin-nav-item {% if active_admin == 'restaurants' %}active{% endif %}">
+            <i class="fa-solid fa-store"></i><span>Restaurants</span>
+        </a>
+        <a href="{{ url_for('admin_foods') }}" class="admin-nav-item {% if active_admin == 'foods' %}active{% endif %}">
+            <i class="fa-solid fa-burger"></i><span>Foods</span>
+        </a>
+        <a href="{{ url_for('admin_orders') }}" class="admin-nav-item {% if active_admin == 'orders' %}active{% endif %}">
+            <i class="fa-solid fa-bag-shopping"></i><span>Orders</span>
+        </a>
+        <a href="{{ url_for('admin_feedback') }}" class="admin-nav-item {% if active_admin == 'feedback' %}active{% endif %}">
+            <i class="fa-solid fa-star"></i><span>Feedback</span>
+        </a>
+        <div class="admin-nav-label">Site</div>
+        <a href="{{ url_for('index') }}" class="admin-nav-item" target="_blank">
+            <i class="fa-solid fa-globe"></i><span>View Site</span>
+        </a>
+    </nav>
+    <div class="admin-footer">
+        <a href="{{ url_for('admin_logout') }}" class="admin-logout">
+            <i class="fa-solid fa-right-from-bracket"></i><span>Logout</span>
+        </a>
+    </div>
+</aside>
+
+<main class="admin-main">
+    <header class="admin-topbar">
+        <h1>{% block page_title %}Admin{% endblock %}</h1>
+        <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="admin-badge"><i class="fa-solid fa-shield-halved"></i> {{ session.get('admin_name', 'Admin') }}</span>
+        </div>
+    </header>
+
+    <div class="admin-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for cat, msg in messages %}
+            <div class="admin-toast-item admin-toast-{{ cat }}" style="margin-bottom:1rem; border-radius:10px; padding:0.85rem 1.25rem;">
+                {{ msg }}
+            </div>
+            {% endfor %}{% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </div>
+</main>
+<div id="admin-toast"></div>
+</body>
+</html>

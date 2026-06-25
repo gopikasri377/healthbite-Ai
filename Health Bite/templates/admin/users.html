@@ -1,0 +1,49 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Users – Admin{% endblock %}
+{% block page_title %}<i class="fa-solid fa-users" style="color:#3B82F6;"></i> Manage Users{% endblock %}
+{% block content %}
+<div class="admin-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h2 style="margin-bottom:0;">All Users <span style="color:#94A3B8; font-weight:400; font-size:0.9rem;">({{ users|length }} total)</span></h2>
+    </div>
+    <div style="overflow-x:auto;">
+    <table class="admin-table">
+        <thead><tr>
+            <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Orders</th><th>Health Goal</th><th>Action</th>
+        </tr></thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+            <td style="color:#94A3B8;">{{ u.user_id }}</td>
+            <td><strong>{{ u.name }}</strong></td>
+            <td style="color:#94A3B8;">{{ u.email }}</td>
+            <td>{{ u.phone }}</td>
+            <td>
+                <span style="background:rgba(59,130,246,0.15); color:#3B82F6; padding:0.25rem 0.6rem; border-radius:20px; font-size:0.78rem; font-weight:700;">
+                    {{ u.orders|length }}
+                </span>
+            </td>
+            <td>
+                {% if u.health %}
+                    <span class="status-badge" style="background:rgba(16,185,129,0.15); color:#10B981;">{{ u.health.goal }}</span>
+                {% else %}
+                    <span style="color:#94A3B8; font-size:0.82rem;">—</span>
+                {% endif %}
+            </td>
+            <td>
+                <form action="{{ url_for('admin_delete_user', user_id=u.user_id) }}" method="POST"
+                      onsubmit="return confirm('Delete user {{ u.name }}? This cannot be undone.');">
+                    <button type="submit" class="btn-admin btn-red" style="font-size:0.8rem; padding:0.35rem 0.75rem;">
+                        <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:3rem;">No users registered yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

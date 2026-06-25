@@ -1,0 +1,84 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard – Admin{% endblock %}
+{% block page_title %}<i class="fa-solid fa-gauge-high" style="color:#FF5200;"></i> Dashboard{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(255,82,0,0.15); color:#FF5200;"><i class="fa-solid fa-users"></i></div>
+        <div class="stat-value" style="color:#FF5200;">{{ stats.users }}</div>
+        <div class="stat-label">Registered Users</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15); color:#3B82F6;"><i class="fa-solid fa-store"></i></div>
+        <div class="stat-value" style="color:#3B82F6;">{{ stats.restaurants }}</div>
+        <div class="stat-label">Restaurants</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(168,85,247,0.15); color:#A855F7;"><i class="fa-solid fa-burger"></i></div>
+        <div class="stat-value" style="color:#A855F7;">{{ stats.foods }}</div>
+        <div class="stat-label">Food Items</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(245,158,11,0.15); color:#F59E0B;"><i class="fa-solid fa-bag-shopping"></i></div>
+        <div class="stat-value" style="color:#F59E0B;">{{ stats.orders }}</div>
+        <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15); color:#10B981;"><i class="fa-solid fa-dollar-sign"></i></div>
+        <div class="stat-value" style="color:#10B981; font-size:1.5rem;">${{ "%.0f"|format(stats.revenue) }}</div>
+        <div class="stat-label">Revenue (Delivered)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(239,68,68,0.15); color:#EF4444;"><i class="fa-solid fa-clock"></i></div>
+        <div class="stat-value" style="color:#EF4444;">{{ stats.pending_orders }}</div>
+        <div class="stat-label">Pending Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15); color:#10B981;"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-value" style="color:#10B981;">{{ stats.delivered_orders }}</div>
+        <div class="stat-label">Delivered Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(251,191,36,0.15); color:#FBBF24;"><i class="fa-solid fa-star"></i></div>
+        <div class="stat-value" style="color:#FBBF24;">{{ stats.reviews }}</div>
+        <div class="stat-label">Reviews</div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h2><i class="fa-solid fa-clock-rotate-left" style="color:#F59E0B;"></i> Recent Orders</h2>
+    {% if recent_orders %}
+    <table class="admin-table">
+        <thead><tr>
+            <th>Order #</th><th>User</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th>
+        </tr></thead>
+        <tbody>
+        {% for order in recent_orders %}
+        <tr>
+            <td><strong>#{{ order.order_id }}</strong></td>
+            <td>{{ order.user.name }}</td>
+            <td style="color:#10B981; font-weight:700;">${{ "%.2f"|format(order.amount) }}</td>
+            <td>
+                <span class="status-badge status-{{ order.status.lower().replace(' ','') }}">{{ order.status }}</span>
+            </td>
+            <td style="color:#94A3B8; font-size:0.82rem;">{{ order.created_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('admin_orders') }}" class="btn-admin btn-ghost" style="font-size:0.78rem; padding:0.35rem 0.75rem;">Manage</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color:#94A3B8; text-align:center; padding:2rem;">No orders yet.</p>
+    {% endif %}
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+    <a href="{{ url_for('admin_restaurants') }}" class="btn-admin btn-primary" style="justify-content:center; padding:0.85rem;">
+        <i class="fa-solid fa-store"></i> Manage Restaurants
+    </a>
+    <a href="{{ url_for('admin_foods') }}" class="btn-admin btn-green" style="justify-content:center; padding:0.85rem;">
+        <i class="fa-solid fa-burger"></i> Manage Foods
+    </a>
+</div>
+{% endblock %}

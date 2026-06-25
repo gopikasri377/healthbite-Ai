@@ -1,0 +1,68 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Edit Food – Admin{% endblock %}
+{% block page_title %}<i class="fa-solid fa-pen" style="color:#A855F7;"></i> Edit Food Item{% endblock %}
+{% block content %}
+<div class="admin-card" style="max-width:700px;">
+    <h2>Edit: {{ food.food_name }}</h2>
+    <form action="{{ url_for('admin_edit_food', fid=food.food_id) }}" method="POST">
+        <div class="form-row">
+            <div class="form-group-admin">
+                <label>Food Name</label>
+                <input type="text" name="food_name" class="admin-input" value="{{ food.food_name }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Restaurant</label>
+                <select name="restaurant_id" class="admin-input admin-select" required>
+                    {% for r in restaurants %}
+                    <option value="{{ r.restaurant_id }}" {% if r.restaurant_id == food.restaurant_id %}selected{% endif %}>{{ r.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group-admin">
+                <label>Price ($)</label>
+                <input type="number" name="price" class="admin-input" step="0.01" value="{{ food.price }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Calories (kcal)</label>
+                <input type="number" name="calories" class="admin-input" value="{{ food.calories }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Protein (g)</label>
+                <input type="number" name="protein" class="admin-input" step="0.1" value="{{ food.protein }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Carbs (g)</label>
+                <input type="number" name="carbs" class="admin-input" step="0.1" value="{{ food.carbs }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Fat (g)</label>
+                <input type="number" name="fat" class="admin-input" step="0.1" value="{{ food.fat }}" required>
+            </div>
+            <div class="form-group-admin">
+                <label>Category</label>
+                <select name="category" class="admin-input admin-select" required>
+                    {% for cat in ['Breakfast','Lunch','Dinner','Snacks','Healthy Foods'] %}
+                    <option {% if cat == food.category %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group-admin">
+                <label>Diet Type</label>
+                <select name="diet_type" class="admin-input admin-select" required>
+                    {% for dt in ['Weight Loss','Weight Gain','Fitness'] %}
+                    <option {% if dt == food.diet_type %}selected{% endif %}>{{ dt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group-admin">
+                <label>Image URL</label>
+                <input type="url" name="image" class="admin-input" value="{{ food.image }}" required>
+            </div>
+        </div>
+        <div style="display:flex; gap:1rem; margin-top:0.5rem;">
+            <button type="submit" class="btn-admin btn-primary"><i class="fa-solid fa-save"></i> Save Changes</button>
+            <a href="{{ url_for('admin_foods') }}" class="btn-admin btn-ghost">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

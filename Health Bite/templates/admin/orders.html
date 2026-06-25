@@ -1,0 +1,56 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Orders – Admin{% endblock %}
+{% block page_title %}<i class="fa-solid fa-bag-shopping" style="color:#F59E0B;"></i> Manage Orders{% endblock %}
+{% block content %}
+<div class="admin-card">
+    <h2>All Orders <span style="color:#94A3B8; font-weight:400;">({{ orders|length }})</span></h2>
+    <div style="overflow-x:auto;">
+    <table class="admin-table">
+        <thead><tr>
+            <th>#</th><th>Customer</th><th>Items</th><th>Amount</th><th>Current Status</th><th>Date</th><th>Update Status</th>
+        </tr></thead>
+        <tbody>
+        {% for order in orders %}
+        <tr>
+            <td><strong>#{{ order.order_id }}</strong></td>
+            <td>{{ order.user.name }}<br><span style="color:#94A3B8; font-size:0.8rem;">{{ order.user.email }}</span></td>
+            <td style="font-size:0.82rem; color:#94A3B8; max-width:180px;">
+                {% for item in order.order_items %}
+                {{ item.food.food_name }} ×{{ item.quantity }}<br>
+                {% endfor %}
+            </td>
+            <td style="color:#10B981; font-weight:700;">${{ "%.2f"|format(order.amount) }}</td>
+            <td>
+                {% set s = order.status.lower().replace(' for ','').replace(' ','') %}
+                <span class="status-badge
+                    {% if order.status == 'Pending' %}status-pending
+                    {% elif order.status == 'Accepted' %}status-accepted
+                    {% elif order.status == 'Preparing' %}status-preparing
+                    {% elif order.status == 'Ready' %}status-ready
+                    {% elif order.status == 'Out for Delivery' %}status-delivery
+                    {% else %}status-delivered{% endif %}">
+                    {{ order.status }}
+                </span>
+            </td>
+            <td style="color:#94A3B8; font-size:0.82rem;">{{ order.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>
+                <form action="{{ url_for('admin_update_order_status', order_id=order.order_id) }}" method="POST" style="display:flex; gap:0.4rem; align-items:center;">
+                    <select name="status" class="admin-input admin-select" style="width:160px; padding:0.4rem 0.6rem; font-size:0.82rem;">
+                        {% for s in ['Pending','Accepted','Preparing','Ready','Out for Delivery','Delivered'] %}
+                        <option {% if s == order.status %}selected{% endif %}>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-admin btn-primary" style="padding:0.4rem 0.75rem; white-space:nowrap;">
+                        <i class="fa-solid fa-check"></i> Set
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center; color:#94A3B8; padding:3rem;">No orders placed yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

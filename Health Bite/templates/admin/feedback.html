@@ -1,0 +1,60 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Feedback – Admin{% endblock %}
+{% block page_title %}<i class="fa-solid fa-star" style="color:#FBBF24;"></i> Manage Feedback{% endblock %}
+{% block content %}
+
+<div class="stat-grid" style="grid-template-columns: repeat(3,1fr);">
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(251,191,36,0.15); color:#FBBF24;"><i class="fa-solid fa-star"></i></div>
+        <div class="stat-value" style="color:#FBBF24;">{{ reviews|length }}</div>
+        <div class="stat-label">Total Reviews</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(16,185,129,0.15); color:#10B981;"><i class="fa-solid fa-star-half-stroke"></i></div>
+        <div class="stat-value" style="color:#10B981;">{{ avg_rating }}</div>
+        <div class="stat-label">Average Rating</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon" style="background:rgba(59,130,246,0.15); color:#3B82F6;"><i class="fa-solid fa-comment"></i></div>
+        <div class="stat-value" style="color:#3B82F6;">{{ reviews|selectattr('comment')|list|length }}</div>
+        <div class="stat-label">With Comments</div>
+    </div>
+</div>
+
+<div class="admin-card">
+    <h2>All Reviews</h2>
+    <div style="overflow-x:auto;">
+    <table class="admin-table">
+        <thead><tr>
+            <th>#</th><th>User</th><th>Order</th><th>Rating</th><th>Comment</th><th>Action</th>
+        </tr></thead>
+        <tbody>
+        {% for r in reviews %}
+        <tr>
+            <td style="color:#94A3B8;">{{ r.review_id }}</td>
+            <td><strong>{{ r.user.name }}</strong><br><span style="color:#94A3B8; font-size:0.8rem;">{{ r.user.email }}</span></td>
+            <td>#{{ r.order_id }}</td>
+            <td>
+                <span style="color:#FBBF24; font-size:1.1rem; letter-spacing:1px;">
+                    {% for i in range(r.rating) %}★{% endfor %}{% for i in range(5 - r.rating) %}<span style="color:#334155;">★</span>{% endfor %}
+                </span>
+                <span style="color:#94A3B8; font-size:0.8rem; margin-left:0.25rem;">{{ r.rating }}/5</span>
+            </td>
+            <td style="max-width:250px; color:#94A3B8; font-size:0.88rem;">{{ r.comment or '—' }}</td>
+            <td>
+                <form action="{{ url_for('admin_delete_review', rid=r.review_id) }}" method="POST"
+                      onsubmit="return confirm('Delete this review?');">
+                    <button type="submit" class="btn-admin btn-red" style="padding:0.35rem 0.7rem; font-size:0.8rem;">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center; color:#94A3B8; padding:3rem;">No reviews yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

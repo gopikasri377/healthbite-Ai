@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}{{ restaurant.name }} – Smart Bite{% endblock %}
+{% block content %}
+
+<!-- Restaurant Hero -->
+<div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.8), rgba(5, 150, 105, 0.9)), url('{{ restaurant.image_url or '' }}') center/cover; border-radius:var(--border-radius); padding:2rem; margin-bottom:2rem; color:white; position:relative; overflow:hidden;">
+    <div style="position:absolute; right:-60px; top:-60px; width:250px; height:250px; background:rgba(255,255,255,0.08); border-radius:50%;"></div>
+    <div style="position:absolute; right:40px; bottom:-40px; width:150px; height:150px; background:rgba(255,255,255,0.05); border-radius:50%;"></div>
+    <div style="z-index:2; position:relative;">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.5rem;">
+            <a href="{{ url_for('restaurants') }}" style="color:rgba(255,255,255,0.8); text-decoration:none; font-size:0.85rem;">
+                <i class="fa-solid fa-arrow-left"></i> All Restaurants
+            </a>
+        </div>
+        <h1 style="color:white; font-size:2rem; margin-bottom:0.35rem;">{{ restaurant.name }}</h1>
+        <p style="opacity:0.9; margin-bottom:1rem;"><i class="fa-solid fa-location-dot"></i> {{ restaurant.location }}</p>
+        <div style="display:flex; gap:1.5rem; flex-wrap:wrap;">
+            <div style="background:rgba(255,255,255,0.15); padding:0.6rem 1.25rem; border-radius:30px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2);">
+                <i class="fa-solid fa-star" style="color:#FBBF24;"></i>
+                <strong style="margin-left:0.35rem;">{{ restaurant.rating }}</strong> Rating
+            </div>
+            <div style="background:rgba(255,255,255,0.15); padding:0.6rem 1.25rem; border-radius:30px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2);">
+                <i class="fa-solid fa-utensils"></i>
+                <strong style="margin-left:0.35rem;">{{ foods|length }}</strong> Items
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Category quick-jump tabs -->
+{% if categories %}
+<div class="categories-container" style="margin-bottom:2rem;">
+    <span class="category-chip active" data-category="All">All Items</span>
+    {% for cat in categories|sort %}
+    <span class="category-chip" data-category="{{ cat }}">{{ cat }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Menu Grid -->
+{% if foods %}
+<h2 class="section-title" style="margin-bottom:1.5rem;">
+    <i class="fa-solid fa-plate-wheat" style="color:var(--health-color);"></i> Menu
+</h2>
+<div class="grid-cards" id="food-cards-grid">
+    {% for food in foods %}
+    <div class="food-card" data-category="{{ food.category }}" data-diet="{{ food.diet_type }}">
+        <span class="diet-tag {% if food.diet_type == 'Weight Loss' %}weight-loss{% elif food.diet_type == 'Weight Gain' %}weight-gain{% else %}fitness{% endif %}">
+            {{ food.diet_type }}
+        </span>
+        <div class="food-img-container">
+            {% if food.image and 'http' in food.image %}
+            <img src="{{ food.image }}" alt="{{ food.food_name }}" loading="lazy">
+            {% else %}
+            <i class="fa-solid fa-utensils"></i>
+            {% endif %}
+        </div>
+        <div class="food-details">
+            <h3 class="food-name">{{ food.food_name }}</h3>
+            <div class="food-meta" style="margin-bottom:0.5rem;">
+                <span style="color:var(--text-muted); font-size:0.82rem;">{{ food.category }}</span>
+                <span class="food-calories"><i class="fa-solid fa-fire" style="color:#EF4444;"></i> {{ food.calories }} kcal</span>
+            </div>
+            <div style="display:flex; gap:0.5rem; font-size:0.75rem; color:var(--text-muted); background:#f9fafb; padding:0.4rem; border-radius:6px; margin-bottom:0.5rem; justify-content:space-around;">
+                <div><strong style="color:var(--text-color);">P:</strong> {{ food.protein }}g</div>
+                <div><strong style="color:var(--text-color);">C:</strong> {{ food.carbs }}g</div>
+                <div><strong style="color:var(--text-color);">F:</strong> {{ food.fat }}g</div>
+            </div>
+            <div class="food-footer">
+                <span class="food-price">${{ "%.2f"|format(food.price) }}</span>
+                <button class="add-cart-btn" data-food-id="{{ food.food_id }}">
+                    <i class="fa-solid fa-cart-plus"></i> Add
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-cart-state">
+    <i class="fa-solid fa-plate-wheat empty-cart-icon"></i>
+    <h3>No Menu Items Yet</h3>
+</div>
+{% endif %}
+{% endblock %}

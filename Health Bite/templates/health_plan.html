@@ -1,0 +1,322 @@
+{% extends 'base.html' %}
+{% block title %}Smart Bite – Health & BMI Planner{% endblock %}
+
+{% block extra_head %}
+<style>
+.hp-hero {
+    background: linear-gradient(135deg, #0f9b58 0%, #10B981 50%, #059669 100%);
+    border-radius: var(--border-radius);
+    padding: 2.5rem;
+    color: white;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+.hp-hero::before {
+    content: '';
+    position: absolute;
+    right: -80px; top: -80px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 50%;
+}
+.hp-hero::after {
+    content: '';
+    position: absolute;
+    right: 60px; bottom: -60px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+}
+.steps-bar {
+    display: flex; gap: 0; margin-bottom: 2rem;
+    background: var(--white); border: 1px solid var(--border-color);
+    border-radius: 50px; padding: 4px; overflow: hidden;
+}
+.step-pill {
+    flex: 1; text-align: center; padding: 0.6rem 1rem;
+    font-size: 0.82rem; font-weight: 600; color: var(--text-muted);
+    border-radius: 50px; transition: all 0.3s;
+    display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+}
+.step-pill.done { background: var(--health-color); color: white; }
+.step-pill.active { background: linear-gradient(135deg, var(--health-color), #059669); color: white; }
+.input-card {
+    background: var(--white); border: 1px solid var(--border-color);
+    border-radius: var(--border-radius); padding: 2rem;
+    box-shadow: var(--shadow-sm); margin-bottom: 1.5rem;
+}
+.input-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+.param-input-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.param-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+.param-input {
+    padding: 0.85rem 1rem; border-radius: 12px;
+    border: 2px solid var(--border-color); font-size: 1.1rem;
+    text-align: center; font-weight: 700; transition: border-color 0.2s;
+    outline: none; width: 100%;
+}
+.param-input:focus { border-color: var(--health-color); box-shadow: 0 0 0 3px rgba(16,185,129,0.12); }
+.bmi-live-card {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 2px solid var(--health-color);
+    border-radius: var(--border-radius); padding: 2rem;
+    text-align: center; margin-bottom: 1.5rem;
+    transition: all 0.3s;
+}
+.bmi-live-number {
+    font-size: 4.5rem; font-weight: 900; font-family: 'Outfit', sans-serif;
+    color: var(--health-color); line-height: 1;
+}
+.bmi-cat-pill {
+    display: inline-block; padding: 0.4rem 1.5rem;
+    border-radius: 50px; font-weight: 700; font-size: 1rem;
+    margin: 0.75rem 0;
+}
+.bmi-cat-pill.underweight { background: #E0F2FE; color: #0369A1; }
+.bmi-cat-pill.normal      { background: #D1FAE5; color: #047857; }
+.bmi-cat-pill.overweight  { background: #FEE2E2; color: #B91C1C; }
+.gauge-bar {
+    height: 14px; border-radius: 7px;
+    background: linear-gradient(to right, #60A5FA 0%, #34D399 33%, #F59E0B 66%, #EF4444 100%);
+    position: relative; margin: 1rem 0 0.5rem; width: 100%;
+}
+.gauge-needle {
+    position: absolute; top: -5px;
+    width: 4px; height: 24px;
+    background: #1E293B; border-radius: 2px;
+    transform: translateX(-50%);
+    transition: left 0.5s cubic-bezier(0.34,1.56,0.64,1);
+}
+.gauge-labels { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-muted); }
+.goals-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.5rem; }
+.goal-card {
+    background: var(--bg-light); border: 2px solid var(--border-color);
+    border-radius: 14px; padding: 1.25rem 1rem; text-align: center;
+    cursor: pointer; transition: all 0.2s;
+}
+.goal-card:hover { border-color: var(--health-color); transform: translateY(-2px); }
+.goal-card.active {
+    background: linear-gradient(135deg, var(--health-color), #059669);
+    border-color: var(--health-color); color: white;
+}
+.goal-card.active .goal-card-icon { background: rgba(255,255,255,0.2); color: white; }
+.goal-card-icon {
+    width: 48px; height: 48px; background: rgba(16,185,129,0.1);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; color: var(--health-color); margin: 0 auto 0.5rem;
+}
+.goal-card.active div { color: white; }
+@media (max-width: 640px) {
+    .input-row { grid-template-columns: 1fr; }
+    .goals-grid { grid-template-columns: 1fr; }
+    .bmi-live-number { font-size: 3rem; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero banner -->
+<div class="hp-hero">
+    <div style="position:relative; z-index:2;">
+        <p style="opacity:0.85; font-size:0.85rem; margin-bottom:0.35rem; text-transform:uppercase; letter-spacing:1px;">
+            <i class="fa-solid fa-heart-pulse"></i> Health & Nutrition
+        </p>
+        <h1 style="color:white; font-size:2rem; margin-bottom:0.5rem;">Your Personal BMI Planner</h1>
+        <p style="opacity:0.9; max-width:550px;">
+            Enter your physical details to get an instant BMI reading, see your health category, 
+            choose a fitness goal, and receive a personalized diet plan.
+        </p>
+    </div>
+</div>
+
+<!-- Step progress bar -->
+<div class="steps-bar">
+    <div class="step-pill {% if user_health %}done{% else %}active{% endif %}">
+        <i class="fa-solid {% if user_health %}fa-check{% else %}fa-1{% endif %}"></i> Measure
+    </div>
+    <div class="step-pill {% if user_health %}active{% endif %}">
+        <i class="fa-solid {% if user_health %}fa-check-circle{% else %}fa-2{% endif %}"></i> BMI Result
+    </div>
+    <div class="step-pill {% if user_health %}done{% endif %}">
+        <i class="fa-solid fa-3"></i> Diet Plan
+    </div>
+</div>
+
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start;">
+
+    <!-- LEFT: Input Form -->
+    <div>
+        <div class="input-card">
+            <h3 style="margin-bottom:1.5rem; display:flex; align-items:center; gap:0.5rem;">
+                <i class="fa-solid fa-ruler" style="color:var(--health-color);"></i> Physical Parameters
+            </h3>
+            <form action="{{ url_for('update_health') }}" method="POST" id="health-form">
+                <div class="input-row">
+                    <div class="param-input-group">
+                        <label class="param-label" for="age"><i class="fa-solid fa-calendar"></i> Age (yrs)</label>
+                        <input type="number" id="age" name="age" class="param-input"
+                               min="1" max="120" placeholder="25"
+                               value="{{ user_health.age if user_health else '' }}" required>
+                    </div>
+                    <div class="param-input-group">
+                        <label class="param-label" for="height"><i class="fa-solid fa-arrows-up-down"></i> Height (cm)</label>
+                        <input type="number" id="height" name="height" class="param-input"
+                               min="50" max="250" placeholder="170"
+                               value="{{ user_health.height if user_health else '' }}" required>
+                    </div>
+                    <div class="param-input-group">
+                        <label class="param-label" for="weight"><i class="fa-solid fa-weight-scale"></i> Weight (kg)</label>
+                        <input type="number" step="0.1" id="weight" name="weight" class="param-input"
+                               min="10" max="300" placeholder="70"
+                               value="{{ user_health.weight if user_health else '' }}" required>
+                    </div>
+                </div>
+
+                <!-- Goal cards -->
+                <h4 style="margin-bottom:1rem; color:var(--text-main);">
+                    <i class="fa-solid fa-bullseye" style="color:var(--health-color);"></i> Choose Your Fitness Goal
+                </h4>
+                <div class="goals-grid">
+                    <div class="goal-card {% if user_health and user_health.goal == 'Weight Loss' %}active{% endif %}" data-goal="Weight Loss">
+                        <div class="goal-card-icon"><i class="fa-solid fa-person-running"></i></div>
+                        <div style="font-weight:700; font-size:0.9rem;">Weight Loss</div>
+                        <div style="font-size:0.75rem; opacity:0.7; margin-top:0.2rem;">Low-calorie foods</div>
+                    </div>
+                    <div class="goal-card {% if user_health and user_health.goal == 'Weight Gain' %}active{% endif %}" data-goal="Weight Gain">
+                        <div class="goal-card-icon"><i class="fa-solid fa-dumbbell"></i></div>
+                        <div style="font-weight:700; font-size:0.9rem;">Weight Gain</div>
+                        <div style="font-size:0.75rem; opacity:0.7; margin-top:0.2rem;">High-protein foods</div>
+                    </div>
+                    <div class="goal-card {% if user_health and user_health.goal == 'Fitness' %}active{% endif %}" data-goal="Fitness">
+                        <div class="goal-card-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+                        <div style="font-weight:700; font-size:0.9rem;">Fitness</div>
+                        <div style="font-size:0.75rem; opacity:0.7; margin-top:0.2rem;">Balanced macros</div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="goal-hidden" name="goal" value="{{ user_health.goal if user_health else 'Fitness' }}">
+                <input type="hidden" id="bmi-hidden" name="bmi" value="{{ user_health.bmi if user_health else '0.0' }}">
+
+                <button type="submit" class="btn-submit" style="width:100%; background:linear-gradient(135deg,var(--health-color),var(--health-hover));">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    {% if user_health %}Update & View Diet Plan{% else %}Calculate BMI & Save{% endif %}
+                </button>
+            </form>
+        </div>
+
+        <!-- Calorie guide card -->
+        <div style="background:var(--white); border:1px solid var(--border-color); border-radius:var(--border-radius); padding:1.25rem;">
+            <h4 style="margin-bottom:0.75rem; font-size:0.9rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">
+                <i class="fa-solid fa-circle-info" style="color:var(--health-color);"></i> Daily Calorie Guide
+            </h4>
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; text-align:center;">
+                <div style="background:#E0F2FE; border-radius:10px; padding:0.75rem;">
+                    <div style="font-weight:800; color:#0369A1; font-size:0.95rem;">1,200–1,500</div>
+                    <div style="font-size:0.7rem; color:#0369A1;">Weight Loss</div>
+                </div>
+                <div style="background:#D1FAE5; border-radius:10px; padding:0.75rem;">
+                    <div style="font-weight:800; color:#047857; font-size:0.95rem;">1,800–2,200</div>
+                    <div style="font-size:0.7rem; color:#047857;">Fitness</div>
+                </div>
+                <div style="background:#FEE2E2; border-radius:10px; padding:0.75rem;">
+                    <div style="font-weight:800; color:#B91C1C; font-size:0.95rem;">2,500–3,500</div>
+                    <div style="font-size:0.7rem; color:#B91C1C;">Weight Gain</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Live BMI display -->
+    <div>
+        <div class="bmi-live-card" id="bmi-live-card">
+            <p style="font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; color:var(--text-muted); margin-bottom:0.5rem;">Your BMI Score</p>
+            <div class="bmi-live-number" id="bmi-value">
+                {{ user_health.bmi if user_health else '0.0' }}
+            </div>
+            <div class="bmi-cat-pill {% if bmi_category == 'Underweight' %}underweight{% elif bmi_category == 'Overweight' %}overweight{% else %}normal{% endif %}"
+                 id="bmi-category">
+                {{ bmi_category or 'Enter your details' }}
+            </div>
+            <div class="gauge-bar">
+                <div class="gauge-needle" id="bmi-pointer" style="left:
+                    {% if user_health %}
+                        {{ [0, [100, ((user_health.bmi - 15) / 20 * 100)|int]|min]|max }}%
+                    {% else %}50%{% endif %};"></div>
+            </div>
+            <div class="gauge-labels">
+                <span>Underweight<br>&lt;18.5</span>
+                <span>Normal<br>18.5–24.9</span>
+                <span>Overweight<br>≥25</span>
+            </div>
+        </div>
+
+        <!-- BMI info table -->
+        <div style="background:var(--white); border:1px solid var(--border-color); border-radius:var(--border-radius); overflow:hidden;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+                <thead>
+                    <tr style="background:var(--bg-light);">
+                        <th style="padding:0.75rem 1rem; text-align:left; color:var(--text-muted);">Category</th>
+                        <th style="padding:0.75rem 1rem; text-align:center; color:var(--text-muted);">BMI Range</th>
+                        <th style="padding:0.75rem 1rem; text-align:center; color:var(--text-muted);">Recommended Goal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-top:1px solid var(--border-color);">
+                        <td style="padding:0.75rem 1rem;"><span style="background:#E0F2FE; color:#0369A1; padding:0.2rem 0.6rem; border-radius:20px; font-weight:700; font-size:0.78rem;">Underweight</span></td>
+                        <td style="padding:0.75rem 1rem; text-align:center; color:var(--text-muted);">&lt; 18.5</td>
+                        <td style="padding:0.75rem 1rem; text-align:center; font-weight:600; color:#B91C1C;">Weight Gain</td>
+                    </tr>
+                    <tr style="border-top:1px solid var(--border-color);">
+                        <td style="padding:0.75rem 1rem;"><span style="background:#D1FAE5; color:#047857; padding:0.2rem 0.6rem; border-radius:20px; font-weight:700; font-size:0.78rem;">Normal</span></td>
+                        <td style="padding:0.75rem 1rem; text-align:center; color:var(--text-muted);">18.5 – 24.9</td>
+                        <td style="padding:0.75rem 1rem; text-align:center; font-weight:600; color:#047857;">Fitness</td>
+                    </tr>
+                    <tr style="border-top:1px solid var(--border-color);">
+                        <td style="padding:0.75rem 1rem;"><span style="background:#FEE2E2; color:#B91C1C; padding:0.2rem 0.6rem; border-radius:20px; font-weight:700; font-size:0.78rem;">Overweight</span></td>
+                        <td style="padding:0.75rem 1rem; text-align:center; color:var(--text-muted);">≥ 25.0</td>
+                        <td style="padding:0.75rem 1rem; text-align:center; font-weight:600; color:#0369A1;">Weight Loss</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Health tips based on BMI category -->
+        {% if user_health and bmi_category %}
+        <div style="background:var(--white); border:1px solid var(--border-color); border-radius:var(--border-radius); padding:1.25rem; margin-top:1.5rem; box-shadow:var(--shadow-sm);">
+            <h4 style="margin-bottom:0.75rem; font-size:0.9rem; color:var(--text-main); text-transform:uppercase; letter-spacing:0.5px;">
+                <i class="fa-solid fa-lightbulb" style="color:#F59E0B;"></i> Personalized Tips
+            </h4>
+            <div style="font-size:0.88rem; color:var(--text-muted); line-height:1.5;">
+                {% if bmi_category == 'Underweight' %}
+                <ul style="margin:0; padding-left:1.2rem;">
+                    <li>Focus on nutrient-dense, calorie-rich foods like nuts, avocados, and lean meats.</li>
+                    <li>Eat more frequent meals throughout the day.</li>
+                    <li>Incorporate strength training to build healthy muscle mass.</li>
+                </ul>
+                {% elif bmi_category == 'Normal' %}
+                <ul style="margin:0; padding-left:1.2rem;">
+                    <li>Maintain your current balanced diet and stay hydrated.</li>
+                    <li>Engage in 150 minutes of moderate aerobic activity per week.</li>
+                    <li>Focus on longevity by incorporating diverse fruits and vegetables.</li>
+                </ul>
+                {% else %}
+                <ul style="margin:0; padding-left:1.2rem;">
+                    <li>Aim for a caloric deficit using portion control and low-calorie dense foods.</li>
+                    <li>Increase daily physical activity and step count.</li>
+                    <li>Prioritize lean proteins and high-fiber foods to stay full longer.</li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if user_health %}
+        <a href="{{ url_for('diet_plan') }}" class="btn-submit"
+           style="display:flex; align-items:center; justify-content:center; gap:0.5rem; margin-top:1rem; text-decoration:none; background:linear-gradient(135deg,var(--primary-color),#E04600);">
+            <i class="fa-solid fa-plate-wheat"></i> View My Diet Plan
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

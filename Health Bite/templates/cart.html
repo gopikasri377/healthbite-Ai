@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Bite – My Shopping Cart{% endblock %}
+
+{% block content %}
+<h1 class="section-title">
+    <i class="fa-solid fa-cart-shopping" style="color: var(--primary-color);"></i> 
+    Shopping Cart
+</h1>
+
+{% if cart_items %}
+<div class="cart-layout">
+    <!-- Items Listing -->
+    <div class="cart-items-container">
+        {% for item in cart_items %}
+        <div class="cart-item-card" id="cart-row-{{ item.cart_id }}">
+            <div class="cart-item-image {{ item.food.image or 'default' }}" style="background-color: var(--bg-light); border-radius: 8px;">
+                {% if item.food.image == 'salad' or item.food.image == 'salad2' %}
+                    <i class="fa-solid fa-leaf" style="color: var(--health-color); font-size: 1.5rem;"></i>
+                {% elif item.food.image == 'oats' or item.food.image == 'yogurt' %}
+                    <i class="fa-solid fa-bowl-food" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% elif item.food.image == 'smoothie' or item.food.image == 'shake' or item.food.image == 'shake2' %}
+                    <i class="fa-solid fa-glass-water" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% elif item.food.image == 'steak' %}
+                    <i class="fa-solid fa-drumstick-bite" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% elif item.food.image == 'pasta' %}
+                    <i class="fa-solid fa-plate-wheat" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% elif item.food.image == 'salmon' %}
+                    <i class="fa-solid fa-fish" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% else %}
+                    <i class="fa-solid fa-utensils" style="color: #64748B; font-size: 1.5rem;"></i>
+                {% endif %}
+            </div>
+            
+            <div class="cart-item-info">
+                <h3 class="cart-item-name">{{ item.food.food_name }}</h3>
+                <p class="cart-item-price">
+                    ${{ "%.2f"|format(item.food.price) }} &bull; <i class="fa-solid fa-fire" style="color: #EF4444; font-size: 0.8rem;"></i> {{ item.food.calories }} kcal
+                </p>
+            </div>
+            
+            <!-- Quantity Control -->
+            <div class="cart-item-qty-control">
+                <button class="qty-btn" onclick="updateCartQty(Number('{{ item.cart_id }}'), -1)">-</button>
+                <span class="qty-val" id="qty-{{ item.cart_id }}">{{ item.quantity }}</span>
+                <button class="qty-btn" onclick="updateCartQty(Number('{{ item.cart_id }}'), 1)">+</button>
+            </div>
+            
+            <div class="cart-item-subtotal" id="subtotal-{{ item.cart_id }}">
+                ${{ "%.2f"|format(item.total) }}
+            </div>
+            
+            <button class="cart-remove-btn" onclick="removeCartItem(Number('{{ item.cart_id }}'))">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pricing Summary Panel -->
+    <div class="cart-summary-card">
+        <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.25rem;">
+            Order Summary
+        </h3>
+        
+        <div class="summary-row">
+            <span>Items Subtotal</span>
+            <span id="summary-subtotal">${{ "%.2f"|format(cart_total) }}</span>
+        </div>
+        
+        <div class="summary-row">
+            <span>Delivery Partner Fee</span>
+            <span>$5.00</span>
+        </div>
+        
+        <div class="summary-row">
+            <span>Platform Service Charge</span>
+            <span style="color: var(--health-color); font-weight: 600;">FREE</span>
+        </div>
+        
+        <div class="summary-row total">
+            <span>Total Payable</span>
+            <span id="summary-total">${{ "%.2f"|format(cart_total + 5.0) }}</span>
+        </div>
+        
+        <form action="{{ url_for('checkout') }}" method="POST">
+            <button type="submit" class="btn-checkout">
+                Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="empty-cart-state">
+    <div class="empty-cart-icon">
+        <i class="fa-solid fa-basket-shopping"></i>
+    </div>
+    <h2>Your Cart is Empty</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">
+        Add some delicious and healthy meals from our restaurants to start ordering.
+    </p>
+    <a href="{{ url_for('index') }}" class="add-cart-btn" style="display: inline-flex; text-decoration: none;">
+        Browse Food Menu
+    </a>
+</div>
+{% endif %}
+{% endblock %}

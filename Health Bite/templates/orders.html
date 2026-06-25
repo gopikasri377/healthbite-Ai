@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Bite – My Orders & Tracking{% endblock %}
+
+{% block content %}
+<h1 class="section-title">
+    <i class="fa-solid fa-receipt" style="color: var(--primary-color);"></i> 
+    My Orders & Delivery Tracking
+</h1>
+
+<!-- Delivery Tracking Module (Active Order Section) -->
+{% if active_order %}
+<section id="active-order-tracking" data-order-id="{{ active_order.order_id }}" data-status="{{ active_order.status }}" style="margin-bottom: 3rem;">
+    <h2 style="font-size: 1.4rem; margin-bottom: 1rem; color: var(--health-color);">
+        <i class="fa-solid fa-truck-ramp-box"></i> Live Order Tracking
+    </h2>
+    
+    <div class="order-group-card" style="border: 2px solid var(--health-color);">
+        <div class="order-header-row">
+            <div>
+                <span class="order-id-label">Order Reference #{{ active_order.order_id }}</span>
+                <div class="order-date-label">Placed on {{ active_order.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <div style="text-align: right;">
+                <span id="tracking-summary-status" class="rating-badge" style="font-size: 1rem; padding: 4px 12px; background-color: rgba(255, 82, 0, 0.1); color: var(--primary-color);">
+                    {{ active_order.status }}
+                </span>
+                <div id="est-delivery-time" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); margin-top: 0.25rem;">
+                    Calculating arrival time...
+                </div>
+            </div>
+        </div>
+
+        <!-- Stepper Component -->
+        <div class="tracking-stepper">
+            <!-- Pending -->
+            <div class="stepper-step {% if active_order.status in ['Pending', 'Accepted', 'Preparing', 'Ready', 'Out for Delivery', 'Delivered'] %}completed{% endif %} {% if active_order.status == 'Pending' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-check"></i></div>
+                <div class="step-label">Pending</div>
+            </div>
+            <!-- Accepted -->
+            <div class="stepper-step {% if active_order.status in ['Accepted', 'Preparing', 'Ready', 'Out for Delivery', 'Delivered'] %}completed{% endif %} {% if active_order.status == 'Accepted' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-thumbs-up"></i></div>
+                <div class="step-label">Accepted</div>
+            </div>
+            <!-- Preparing -->
+            <div class="stepper-step {% if active_order.status in ['Preparing', 'Ready', 'Out for Delivery', 'Delivered'] %}completed{% endif %} {% if active_order.status == 'Preparing' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-kitchen-set"></i></div>
+                <div class="step-label">Preparing</div>
+            </div>
+            <!-- Ready -->
+            <div class="stepper-step {% if active_order.status in ['Ready', 'Out for Delivery', 'Delivered'] %}completed{% endif %} {% if active_order.status == 'Ready' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-box-salad"></i></div>
+                <div class="step-label">Ready</div>
+            </div>
+            <!-- Out for Delivery -->
+            <div class="stepper-step {% if active_order.status in ['Out for Delivery', 'Delivered'] %}completed{% endif %} {% if active_order.status == 'Out for Delivery' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-motorcycle"></i></div>
+                <div class="step-label">Out for Delivery</div>
+            </div>
+            <!-- Delivered -->
+            <div class="stepper-step {% if active_order.status == 'Delivered' %}active{% endif %}">
+                <div class="step-circle"><i class="fa-solid fa-house-chimney-user"></i></div>
+                <div class="step-label">Delivered</div>
+            </div>
+        </div>
+
+        <!-- Ordered Items list -->
+        <div class="order-items-summary" style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+            <p style="font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem;">Ordered Items:</p>
+            {% for item in active_order.order_items %}
+            <div class="order-item-row">
+                <span>{{ item.food.food_name }} x{{ item.quantity }}</span>
+                <span>${{ "%.2f"|format(item.price * item.quantity) }}</span>
+            </div>
+            {% endfor %}
+            <div class="order-item-row" style="font-weight: 800; border-top: 1px dashed var(--border-color); padding-top: 0.5rem; margin-top: 0.5rem;">
+                <span>Total Amount Paid (incl. Delivery)</span>
+                <span>${{ "%.2f"|format(active_order.amount) }}</span>
+            </div>
+        </div>
+        
+        <p style="font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 1rem; font-style: italic;">
+            Note: For testing purposes, the system will automatically step through the delivery process in the background.
+        </p>
+    </div>
+</section>
+{% endif %}
+
+<!-- Order History Section -->
+<section class="order-history-section">
+    <h2 style="font-size: 1.4rem; margin-bottom: 1.25rem;">Order History</h2>
+    <div class="orders-list">
+        {% for order in orders %}
+            {% if order.status == 'Delivered' or not active_order or order.order_id != active_order.order_id %}
+            <div class="order-group-card">
+                <div class="order-header-row">
+                    <div>
+                        <span class="order-id-label">Order #{{ order.order_id }}</span>
+                        <div class="order-date-label">Placed on {{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="rating-badge" style="background-color: #D1FAE5; color: #047857;">
+                            Delivered
+                        </span>
+                        <div style="font-weight: 800; margin-top: 0.25rem;">${{ "%.2f"|format(order.amount) }}</div>
+                    </div>
+                </div>
+
+                <div class="order-items-summary">
+                    {% for item in order.order_items %}
+                    <div class="order-item-row" style="color: var(--text-muted);">
+                        <span>{{ item.food.food_name }} x{{ item.quantity }}</span>
+                        <span>${{ "%.2f"|format(item.price * item.quantity) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Review Check / Feedback link -->
+                <div class="order-footer-actions">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">
+                        Delivered successfully. Thank you for ordering!
+                    </span>
+                    
+                    {% set has_review = order.reviews %}
+                    {% if has_review %}
+                        <div style="display: flex; align-items: center; gap: 0.5rem; color: #FBBF24;">
+                            <i class="fa-solid fa-star"></i>
+                            <span style="font-weight: 600; font-size: 0.9rem;">You rated: {{ order.reviews[0].rating }}/5</span>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('feedback', order_id=order.order_id) }}" class="add-cart-btn" style="text-decoration: none; padding: 0.4rem 1rem; font-size: 0.85rem;">
+                            Rate Order & Comment
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+            {% if not active_order %}
+            <div class="empty-cart-state">
+                <i class="fa-solid fa-box-open empty-cart-icon"></i>
+                <h3>No Orders Found</h3>
+                <p>You haven't placed any orders yet. Check our food menu and place your first order!</p>
+                <a href="{{ url_for('index') }}" class="add-cart-btn" style="display: inline-flex; text-decoration: none; margin-top: 1rem;">
+                    Browse Menu
+                </a>
+            </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

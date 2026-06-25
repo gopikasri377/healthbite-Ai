@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bite - Authentication</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-wrapper">
+    
+    <div class="auth-container">
+        <div class="auth-header">
+            <h1>Smart Bite</h1>
+            <p>Health-Aware Food Delivery System</p>
+        </div>
+        
+        <div class="auth-tabs">
+            <div id="login-tab" class="auth-tab active" onclick="switchTab('login')">Login</div>
+            <div id="register-tab" class="auth-tab" onclick="switchTab('register')">Register</div>
+        </div>
+        
+        <div class="auth-form-container">
+            <!-- Alert / Error display -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for cat, msg in messages %}
+                        {% if cat == 'success' %}
+                        <div class="success-message" style="margin-bottom: 1rem; padding: 1rem; border-radius: 8px; background: rgba(16, 185, 129, 0.1); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.2); font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span>{{ msg }}</span>
+                        </div>
+                        {% else %}
+                        <div class="error-message">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>{{ msg }}</span>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form active" action="{{ url_for('login') }}" method="POST">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" name="email" class="form-input" placeholder="e.g. name@domain.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" name="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn-submit">Sign In</button>
+                <div style="text-align:center; margin-top:1rem;">
+                    <a href="{{ url_for('forgot_password') }}" style="color:var(--primary-color); font-size:0.85rem; text-decoration:none; font-weight:500;">
+                        <i class="fa-solid fa-key"></i> Forgot Password?
+                    </a>
+                </div>
+            </form>
+            
+            <!-- Registration Form -->
+            <form id="register-form" class="auth-form" action="{{ url_for('register') }}" method="POST">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" name="name" class="form-input" placeholder="e.g. John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" name="email" class="form-input" placeholder="e.g. name@domain.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Phone Number</label>
+                    <input type="tel" id="reg-phone" name="phone" class="form-input" placeholder="e.g. +1234567890" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" name="password" class="form-input" placeholder="••••••••" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-pin">4-Digit Security PIN <span style="color:var(--text-muted); font-weight:400;">(for password reset)</span></label>
+                    <input type="text" id="reg-pin" name="reset_pin" class="form-input" maxlength="4" pattern="\d{4}" placeholder="e.g. 1234" required style="letter-spacing:0.4rem; text-align:center; font-size:1.1rem;">
+                    <small style="color:var(--text-muted); font-size:0.78rem;">Remember this PIN to reset your password later.</small>
+                </div>
+                <button type="submit" class="btn-submit">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(type) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            
+            if (type === 'login') {
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+            } else {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+                loginTab.classList.remove('active');
+                registerTab.classList.add('active');
+            }
+        }
+
+        // Auto activate correct tab on flash error redirect
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const action = urlParams.get('action');
+            if (action === 'register') {
+                switchTab('register');
+            }
+        });
+    </script>
+</body>
+</html>

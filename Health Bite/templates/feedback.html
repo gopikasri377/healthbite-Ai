@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Bite – Customer Feedback{% endblock %}
+
+{% block content %}
+<h1 class="section-title">
+    <i class="fa-solid fa-comments" style="color: var(--primary-color);"></i> 
+    Feedback & Reviews
+</h1>
+
+{% if target_order %}
+<!-- Submission Form for Specific Order -->
+<section class="feedback-submission-section" style="max-width: 600px; margin: 0 auto;">
+    <div class="order-group-card" style="padding: 2.5rem 2rem;">
+        <h2 style="font-size: 1.4rem; margin-bottom: 0.5rem; text-align: center;">Rate Your Dining Experience</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; margin-bottom: 1.5rem;">
+            Order Reference: <strong>#{{ target_order.order_id }}</strong> &bull; Total: <strong>${{ "%.2f"|format(target_order.amount) }}</strong>
+        </p>
+
+        <form action="{{ url_for('submit_review', order_id=target_order.order_id) }}" method="POST">
+            <!-- Stars Selection Widget -->
+            <div class="form-group" style="align-items: center; margin-bottom: 1.5rem;">
+                <label style="font-size: 1rem; font-weight: 600;">Overall Rating</label>
+                <div class="rating-widget">
+                    <i class="fa-solid fa-star star" data-value="1"></i>
+                    <i class="fa-solid fa-star star" data-value="2"></i>
+                    <i class="fa-solid fa-star star" data-value="3"></i>
+                    <i class="fa-solid fa-star star" data-value="4"></i>
+                    <i class="fa-solid fa-star star" data-value="5"></i>
+                </div>
+                <!-- Hidden input to pass value -->
+                <input type="hidden" name="rating" id="rating-value" value="5" required>
+            </div>
+
+            <!-- Comment Box -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label for="comment" style="font-size: 1rem; font-weight: 600;">Share Your Thoughts (Optional)</label>
+                <textarea id="comment" name="comment" class="feedback-textarea" placeholder="How was the food quality? Was the calorie recommendation accurate? Write your review..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-submit" style="width: 100%;">
+                Submit Feedback
+            </button>
+        </form>
+    </div>
+</section>
+{% else %}
+<!-- Feedbacks Wall / Community Reviews -->
+<div class="health-dashboard-grid" style="grid-template-columns: 1.2fr 2fr;">
+    
+    <!-- User's pending orders to review -->
+    <div class="health-card" style="height: fit-content;">
+        <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1rem;">
+            Pending Reviews
+        </h3>
+        
+        {% if session.get('user_id') %}
+            {% if unreviewed_orders %}
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    You have delivered orders waiting for rating:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    {% for ord in unreviewed_orders %}
+                    <div style="background-color: var(--bg-light); border: 1px solid var(--border-color); padding: 0.75rem; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 700; font-size: 0.85rem;">Order #{{ ord.order_id }}</span>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">${{ "%.2f"|format(ord.amount) }}</div>
+                        </div>
+                        <a href="{{ url_for('feedback', order_id=ord.order_id) }}" class="add-cart-btn" style="padding: 0.25rem 0.75rem; font-size: 0.75rem; text-decoration: none;">
+                            Rate
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="text-align: center; padding: 1.5rem 0; color: var(--text-muted);">
+                    <i class="fa-solid fa-circle-check" style="font-size: 2rem; color: var(--health-color); margin-bottom: 0.5rem; display: block;"></i>
+                    <p style="font-size: 0.85rem;">All your orders have been rated. Thanks!</p>
+                </div>
+            {% endif %}
+        {% else %}
+            <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 1rem 0;">
+                <a href="{{ url_for('auth') }}" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">Login</a> to view and rate your past orders.
+            </p>
+        {% endif %}
+    </div>
+
+    <!-- Review items wall -->
+    <div class="health-card">
+        <h3 style="border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; margin-bottom: 1.25rem;">
+            Customer Testimonials
+        </h3>
+        
+        <div class="reviews-grid">
+            {% for rev in all_reviews %}
+            <div class="review-display-card">
+                <div class="review-header">
+                    <span class="review-user">{{ rev.user.name }}</span>
+                    <div class="review-stars">
+                        {% for i in range(rev.rating) %}
+                            <i class="fa-solid fa-star"></i>
+                        {% endfor %}
+                        {% for i in range(5 - rev.rating) %}
+                            <i class="fa-regular fa-star" style="color: var(--border-color);"></i>
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="review-text">
+                    {% if rev.comment %}
+                        "{{ rev.comment }}"
+                    {% else %}
+                        Rated {{ rev.rating }} stars without comment.
+                    {% endif %}
+                </p>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-align: right; margin-top: 0.5rem; font-style: italic;">
+                    Order #{{ rev.order_id }}
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+                <i class="fa-solid fa-comments empty-cart-icon" style="font-size: 3rem; margin-bottom: 1rem; color: var(--border-color);"></i>
+                <p>No reviews have been posted yet. Be the first to share your experience!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

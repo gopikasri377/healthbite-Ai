@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Bite – Home Dashboard{% endblock %}
+
+{% block content %}
+<!-- Health Plan Module - Homepage Banner Display -->
+<section class="health-dashboard-banner" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1600&q=80') center/cover; padding: 4rem 2.5rem;">
+    <div class="health-banner-text">
+        {% if session.get('user_id') %}
+            {% if user_health %}
+                <h2>Welcome Back, {{ session.user_name }}!</h2>
+                <p>Your physical parameters place you in the <strong>{{ user_health.bmi }} ({{ bmi_category }})</strong> category. Your diet plan is customized for <strong>{{ user_health.goal }}</strong>.</p>
+                <a href="{{ url_for('health_plan') }}" class="health-banner-btn">Update Profile</a>
+            {% else %}
+                <h2>Unlock Healthy eating!</h2>
+                <p>Calculate your BMI, set physical goals, and get customized food recommendations instantly.</p>
+                <a href="{{ url_for('health_plan') }}" class="health-banner-btn">Calculate BMI Now</a>
+            {% endif %}
+        {% else %}
+            <h2>Personalized Nutrition Delivery</h2>
+            <p>Join Smart Bite today to track physical parameters, calculate BMI, and order diet-matched dishes.</p>
+            <a href="{{ url_for('auth') }}" class="health-banner-btn">Register / Login</a>
+        {% endif %}
+    </div>
+
+    {% if user_health %}
+    <div class="health-banner-stats">
+        <div class="stat-item">
+            <span class="stat-val">{{ user_health.bmi }}</span>
+            <span class="stat-label">Your BMI</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-val">{{ user_health.goal }}</span>
+            <span class="stat-label">Fitness Goal</span>
+        </div>
+    </div>
+    {% endif %}
+    <div class="health-banner-bg-shape"></div>
+</section>
+
+<!-- Health Plan CTA / Quick Access -->
+{% if session.get('user_id') %}
+<div style="display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap;">
+    {% if user_health %}
+    <a href="{{ url_for('diet_plan') }}"
+       style="flex:1; min-width:220px; background:linear-gradient(135deg,var(--health-color),#059669); color:white; text-decoration:none; border-radius:14px; padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; box-shadow:var(--shadow-md); transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <div style="width:48px; height:48px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0;">
+            <i class="fa-solid fa-plate-wheat"></i>
+        </div>
+        <div>
+            <div style="font-weight:800; font-size:1rem;">My Diet Plan</div>
+            <div style="font-size:0.8rem; opacity:0.9;">Goal: {{ user_health.goal }} &bull; BMI: {{ user_health.bmi }}</div>
+        </div>
+        <i class="fa-solid fa-arrow-right" style="margin-left:auto; opacity:0.8;"></i>
+    </a>
+    {% else %}
+    <a href="{{ url_for('health_plan') }}"
+       style="flex:1; min-width:220px; background:linear-gradient(135deg,var(--health-color),#059669); color:white; text-decoration:none; border-radius:14px; padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; box-shadow:var(--shadow-md); transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <div style="width:48px; height:48px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0;">
+            <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <div>
+            <div style="font-weight:800; font-size:1rem;">Get Your Diet Plan</div>
+            <div style="font-size:0.8rem; opacity:0.9;">Calculate BMI &bull; Choose goal &bull; See foods</div>
+        </div>
+        <i class="fa-solid fa-arrow-right" style="margin-left:auto; opacity:0.8;"></i>
+    </a>
+    {% endif %}
+    <a href="{{ url_for('restaurants') }}"
+       style="flex:1; min-width:220px; background:linear-gradient(135deg,var(--primary-color),#E04600); color:white; text-decoration:none; border-radius:14px; padding:1.25rem 1.5rem; display:flex; align-items:center; gap:1rem; box-shadow:var(--shadow-md); transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+        <div style="width:48px; height:48px; background:rgba(255,255,255,0.2); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0;">
+            <i class="fa-solid fa-store"></i>
+        </div>
+        <div>
+            <div style="font-weight:800; font-size:1rem;">Browse Restaurants</div>
+            <div style="font-size:0.8rem; opacity:0.9;">{{ restaurants|length }} partners &bull; 20+ menu items</div>
+        </div>
+        <i class="fa-solid fa-arrow-right" style="margin-left:auto; opacity:0.8;"></i>
+    </a>
+</div>
+{% endif %}
+
+<!-- Clickable Category Cards -->
+<section style="margin-bottom: 2.5rem;">
+    <h2 class="section-title"><i class="fa-solid fa-shapes" style="color:var(--primary-color);"></i> Explore Categories</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+
+        {% set cats = [
+            ('Breakfast', 'https://images.unsplash.com/photo-1528207776546-3882a1f81d11?w=400&q=80'),
+            ('Lunch',     'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80'),
+            ('Dinner',    'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80'),
+            ('Snacks',    'https://images.unsplash.com/photo-1576107232684-1279f390859f?w=400&q=80'),
+            ('Healthy Foods', 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&q=80')
+        ] %}
+
+        {% for cat_name, cat_img in cats %}
+        <a href="{{ url_for('index', category=cat_name, filter='all') }}"
+           class="category-img-card {% if selected_category == cat_name %}active{% endif %}">
+            <img src="{{ cat_img }}" alt="{{ cat_name }}"
+                 style="width:100%; height:100%; object-fit:cover;" loading="lazy">
+            <div class="category-card-overlay {% if selected_category == cat_name %}active{% endif %}">
+                <span style="color:white; font-weight:700; font-size:1.1rem; text-shadow:0 2px 4px rgba(0,0,0,0.5);">{{ cat_name }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="restaurants-section" style="margin-bottom: 2rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h2 class="section-title" style="margin-bottom:0;"><i class="fa-solid fa-store" style="color:var(--primary-color);"></i> Partner Restaurants</h2>
+        <a href="{{ url_for('restaurants') }}" style="color:var(--primary-color); font-size:0.88rem; font-weight:600; text-decoration:none;">View All &rarr;</a>
+    </div>
+    <div class="grid-cards">
+        {% for rest in restaurants %}
+        <a href="{{ url_for('restaurant_detail', restaurant_id=rest.restaurant_id) }}" class="restaurant-card" style="text-decoration:none;">
+            <div class="restaurant-img">
+                {% if rest.image_url %}
+                <img src="{{ rest.image_url }}" alt="{{ rest.name }}" loading="lazy">
+                {% else %}
+                <i class="fa-solid fa-store" style="font-size:2rem; color:rgba(0,0,0,0.15);"></i>
+                {% endif %}
+            </div>
+            <div class="restaurant-info">
+                <h3 class="restaurant-name">{{ rest.name }}</h3>
+                <div class="restaurant-meta">
+                    <span class="restaurant-location"><i class="fa-solid fa-location-dot"></i> {{ rest.location }}</span>
+                    <span class="rating-badge"><i class="fa-solid fa-star"></i> {{ rest.rating }}</span>
+                </div>
+                <div style="margin-top:0.5rem; font-size:0.8rem; color:var(--text-muted);">
+                    <i class="fa-solid fa-utensils"></i> {{ rest.foods|length }} items &nbsp;·&nbsp;
+                    <span style="color:var(--primary-color); font-weight:600;">View Menu &rarr;</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Popular Foods Section -->
+{% if popular_foods %}
+<section style="margin-bottom:2.5rem;">
+    <h2 class="section-title"><i class="fa-solid fa-fire-flame-curved" style="color:#EF4444;"></i> Popular Right Now</h2>
+    <div class="popular-scroll">
+        {% for food in popular_foods %}
+        <div class="popular-food-card">
+            <div class="food-img-container" style="width:80px; height:80px; min-width:80px; border-radius:12px; padding:0;">
+                {% if food.image and 'http' in food.image %}
+                <img src="{{ food.image }}" alt="{{ food.food_name }}" loading="lazy" style="border-radius:12px;">
+                {% else %}
+                <i class="fa-solid fa-utensils"></i>
+                {% endif %}
+            </div>
+            <div style="flex:1;">
+                <div class="food-name" style="font-size:0.9rem; margin-bottom:0.2rem;">{{ food.food_name }}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.35rem;">{{ food.restaurant.name }}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="food-price" style="font-size:0.95rem;">${{ "%.2f"|format(food.price) }}</span>
+                    <button class="add-cart-btn" data-food-id="{{ food.food_id }}" style="padding:0.3rem 0.75rem; font-size:0.78rem;">
+                        <i class="fa-solid fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Food Ordering Module / Menu -->
+<section class="food-menu-section">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <h2 class="section-title" style="margin-bottom: 0;">
+            <i class="fa-solid fa-plate-wheat" style="color: var(--health-color);"></i> 
+            {% if show_diet_only %}
+                Your Diet Recommendations ({{ user_health.goal }})
+            {% else %}
+                Explore Our Food Menu
+            {% endif %}
+        </h2>
+        
+        <!-- Toggle Recommendations view vs normal ordering -->
+        {% if user_health %}
+        <div style="display: flex; gap: 0.5rem; background-color: var(--white); padding: 4px; border-radius: 30px; border: 1px solid var(--border-color);">
+            <a href="{{ url_for('index', filter='all') }}" class="category-chip {% if not show_diet_only %}active{% endif %}" style="margin-bottom: 0; padding: 0.4rem 1rem; border: none; text-decoration: none;">
+                Full Menu
+            </a>
+            <a href="{{ url_for('index', filter='diet') }}" class="category-chip {% if show_diet_only %}active{% endif %}" style="margin-bottom: 0; padding: 0.4rem 1rem; border: none; text-decoration: none;">
+                Diet Suggestions
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Category Chips Filters -->
+    <div class="categories-container">
+        <a href="{{ url_for('index', filter='all') }}" class="category-chip {% if not selected_category %}active{% endif %}" style="text-decoration:none;">All</a>
+        {% for chip in ['Breakfast', 'Lunch', 'Dinner', 'Snacks', 'Healthy Foods'] %}
+        <a href="{{ url_for('index', category=chip, filter='all') }}" class="category-chip {% if selected_category == chip %}active{% endif %}" style="text-decoration:none;">{{ chip }}</a>
+        {% endfor %}
+    </div>
+
+    <!-- Food Cards List -->
+    <div class="grid-cards" id="food-cards-grid">
+        {% for food in foods %}
+        <div class="food-card" data-category="{{ food.category }}" data-diet="{{ food.diet_type }}">
+            <!-- Diet Tag Indicator -->
+            <span class="diet-tag {% if food.diet_type == 'Weight Loss' %}weight-loss{% elif food.diet_type == 'Weight Gain' %}weight-gain{% else %}fitness{% endif %}">
+                {{ food.diet_type }}
+            </span>
+            
+            <div class="food-img-container">
+                {% if food.image and 'http' in food.image %}
+                <img src="{{ food.image }}" alt="{{ food.food_name }}" loading="lazy">
+                {% else %}
+                <i class="fa-solid fa-utensils"></i>
+                {% endif %}
+            </div>
+            
+            <div class="food-details">
+                <h3 class="food-name">{{ food.food_name }}</h3>
+                
+                <div class="food-meta">
+                    <span class="food-restaurant">{{ food.restaurant.name }}</span>
+                    <span class="food-calories"><i class="fa-solid fa-fire" style="color: #EF4444;"></i> {{ food.calories }} kcal</span>
+                </div>
+                
+                <div class="food-footer">
+                    <span class="food-price">${{ "%.2f"|format(food.price) }}</span>
+                    <button class="add-cart-btn" data-food-id="{{ food.food_id }}">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart-state" style="grid-column: 1 / -1; width: 100%;">
+            <i class="fa-solid fa-circle-info empty-cart-icon"></i>
+            <h3>No matching food items found</h3>
+            <p>Try switching to the full menu or adjusting filters.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

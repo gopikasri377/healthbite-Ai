@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% block title %}My Diet Plan – Smart Bite{% endblock %}
+
+{% block extra_head %}
+<style>
+.dp-hero {
+    background: linear-gradient(135deg, #FF5200 0%, #FC8019 50%, #10B981 100%);
+    border-radius: var(--border-radius); padding: 2rem 2.5rem;
+    color: white; margin-bottom: 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    position: relative; overflow: hidden;
+}
+.dp-hero::before {
+    content:''; position:absolute; right:-60px; top:-60px;
+    width:250px; height:250px; background:rgba(255,255,255,0.07); border-radius:50%;
+}
+.dp-bmi-stat {
+    background:rgba(255,255,255,0.18); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,0.25); border-radius:14px;
+    padding:1rem 1.5rem; text-align:center; min-width:130px;
+}
+.dp-bmi-stat .val { font-size:2.25rem; font-weight:900; font-family:'Outfit',sans-serif; }
+.dp-bmi-stat .lbl { font-size:0.78rem; opacity:0.85; }
+.goal-tabs { display:flex; gap:0.5rem; margin-bottom:2rem; flex-wrap:wrap; }
+.goal-tab {
+    padding:0.65rem 1.5rem; border-radius:30px; font-weight:700;
+    cursor:pointer; border:2px solid var(--border-color);
+    background:var(--white); color:var(--text-muted);
+    transition:all 0.2s; font-size:0.9rem; text-decoration:none;
+    display:flex; align-items:center; gap:0.5rem;
+}
+.goal-tab.active-loss  { background:#E0F2FE; border-color:#60A5FA; color:#0369A1; }
+.goal-tab.active-gain  { background:#FEE2E2; border-color:#F87171; color:#B91C1C; }
+.goal-tab.active-fit   { background:#D1FAE5; border-color:#34D399; color:#047857; }
+.goal-tab:hover        { transform:translateY(-2px); box-shadow:var(--shadow-sm); }
+.calorie-summary {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem;
+}
+.cal-card {
+    background:var(--white); border:1px solid var(--border-color);
+    border-radius:14px; padding:1.25rem; text-align:center;
+}
+.cal-card .cal-val { font-size:1.75rem; font-weight:900; font-family:'Outfit',sans-serif; }
+.cal-card .cal-lbl { font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem; }
+.food-card-enhanced {
+    background:var(--white); border:1px solid var(--border-color);
+    border-radius:var(--border-radius); overflow:hidden;
+    box-shadow:var(--shadow-sm); display:flex; flex-direction:column;
+    position:relative; transition:transform 0.2s, box-shadow 0.2s;
+}
+.food-card-enhanced:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); }
+.food-card-enhanced:hover .food-img-container img { transform:scale(1.08); }
+.cal-ring {
+    position:absolute; top:0.75rem; right:0.75rem;
+    background:rgba(0,0,0,0.55); color:white;
+    padding:0.25rem 0.6rem; border-radius:20px;
+    font-size:0.72rem; font-weight:700;
+    display:flex; align-items:center; gap:0.25rem;
+}
+.macro-bar { height:4px; border-radius:2px; margin-top:0.5rem; overflow:hidden; background:var(--border-color); }
+.macro-fill { height:100%; border-radius:2px; transition:width 0.6s ease; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="dp-hero">
+    <div style="position:relative; z-index:2;">
+        <p style="opacity:0.85; font-size:0.8rem; text-transform:uppercase; letter-spacing:1px; margin-bottom:0.35rem;">
+            <i class="fa-solid fa-plate-wheat"></i> Personalized Diet Plan
+        </p>
+        <h1 style="color:white; font-size:2rem; margin-bottom:0.35rem;">{{ session.user_name }}'s Nutrition Plan</h1>
+        <p style="opacity:0.9; max-width:500px; font-size:0.95rem;">
+            Based on your BMI of <strong>{{ user_health.bmi }}</strong> ({{ bmi_category }}), 
+            showing foods tailored to your <strong>{{ user_health.goal }}</strong> goal.
+        </p>
+        <div style="display:flex; gap:0.75rem; margin-top:1rem;">
+            <a href="{{ url_for('health_plan') }}" style="color:white; opacity:0.9; font-size:0.85rem; text-decoration:none; background:rgba(255,255,255,0.15); padding:0.4rem 1rem; border-radius:20px; border:1px solid rgba(255,255,255,0.3);">
+                <i class="fa-solid fa-pen"></i> Edit Profile
+            </a>
+        </div>
+    </div>
+    <div style="display:flex; gap:1rem; z-index:2; flex-shrink:0;">
+        <div class="dp-bmi-stat">
+            <div class="val">{{ user_health.bmi }}</div>
+            <div class="lbl">BMI Score</div>
+        </div>
+        <div class="dp-bmi-stat">
+            <div class="val">{{ user_health.weight }}kg</div>
+            <div class="lbl">Weight</div>
+        </div>
+        <div class="dp-bmi-stat">
+            <div class="val">{{ user_health.age }}yr</div>
+            <div class="lbl">Age</div>
+        </div>
+    </div>
+</div>
+
+<!-- Calorie Summary -->
+<div class="calorie-summary">
+    <div class="cal-card">
+        <div class="cal-val" style="color:var(--primary-color);">{{ foods|length }}</div>
+        <div class="cal-lbl">Recommended Foods</div>
+    </div>
+    <div class="cal-card">
+        <div class="cal-val" style="color:var(--health-color);">
+            {% if user_health.goal == 'Weight Loss' %}1,200–1,500
+            {% elif user_health.goal == 'Weight Gain' %}2,500–3,500
+            {% else %}1,800–2,200{% endif %}
+        </div>
+        <div class="cal-lbl">Daily Calories (kcal)</div>
+    </div>
+    <div class="cal-card">
+        <div class="cal-val" style="color:#F59E0B;">
+            {{ foods|sum(attribute='calories') // [foods|length, 1]|max }}
+        </div>
+        <div class="cal-lbl">Avg. kcal per Item</div>
+    </div>
+</div>
+
+<!-- Goal Tabs -->
+<div class="goal-tabs">
+    <a href="{{ url_for('diet_plan', goal='Weight Loss') }}"
+       class="goal-tab {% if active_goal == 'Weight Loss' %}active-loss{% endif %}">
+        <i class="fa-solid fa-person-running"></i> Weight Loss
+        <span style="background:rgba(0,0,0,0.1); border-radius:10px; padding:0.1rem 0.5rem; font-size:0.78rem;">{{ counts.loss }}</span>
+    </a>
+    <a href="{{ url_for('diet_plan', goal='Fitness') }}"
+       class="goal-tab {% if active_goal == 'Fitness' %}active-fit{% endif %}">
+        <i class="fa-solid fa-heart-pulse"></i> Fitness
+        <span style="background:rgba(0,0,0,0.1); border-radius:10px; padding:0.1rem 0.5rem; font-size:0.78rem;">{{ counts.fit }}</span>
+    </a>
+    <a href="{{ url_for('diet_plan', goal='Weight Gain') }}"
+       class="goal-tab {% if active_goal == 'Weight Gain' %}active-gain{% endif %}">
+        <i class="fa-solid fa-dumbbell"></i> Weight Gain
+        <span style="background:rgba(0,0,0,0.1); border-radius:10px; padding:0.1rem 0.5rem; font-size:0.78rem;">{{ counts.gain }}</span>
+    </a>
+    <a href="{{ url_for('diet_plan') }}"
+       class="goal-tab {% if not active_goal %}{% if user_health.goal == 'Weight Loss' %}active-loss{% elif user_health.goal == 'Weight Gain' %}active-gain{% else %}active-fit{% endif %}{% endif %}" style="margin-left:auto;">
+        <i class="fa-solid fa-list"></i> My Plan
+    </a>
+</div>
+
+<!-- Budget Filter -->
+<div style="margin-bottom: 1.5rem; background: var(--white); padding: 1rem; border-radius: var(--border-radius); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+    <h3 style="font-size: 1rem; margin: 0;"><i class="fa-solid fa-wallet" style="color: var(--primary-color);"></i> Budget Filter</h3>
+    <form method="GET" action="{{ url_for('diet_plan') }}" style="display: flex; gap: 0.5rem; align-items: center;">
+        {% if active_goal %}<input type="hidden" name="goal" value="{{ active_goal }}">{% endif %}
+        <label for="max_price" style="font-size: 0.9rem; font-weight: 600;">Max Price ($):</label>
+        <input type="number" id="max_price" name="max_price" step="0.01" min="0" placeholder="e.g. 10.00" value="{{ request.args.get('max_price', '') }}" style="padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 8px; width: 100px;">
+        <button type="submit" class="btn-submit" style="padding: 0.5rem 1rem; border-radius: 8px; border: none; background: var(--primary-color); color: white; cursor: pointer;">Filter</button>
+        {% if request.args.get('max_price') %}
+            <a href="{{ url_for('diet_plan', goal=active_goal) }}" style="padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); background: #f3f4f6; color: var(--text-color); text-decoration: none; font-size: 0.9rem;">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Section heading -->
+<h2 class="section-title" style="margin-bottom:1.5rem;">
+    {% if active_goal %}
+        <i class="fa-solid fa-filter" style="color:var(--health-color);"></i> {{ active_goal }} Foods
+    {% else %}
+        <i class="fa-solid fa-circle-check" style="color:var(--health-color);"></i>
+        Recommended for <span>{{ user_health.goal }}</span>
+    {% endif %}
+</h2>
+
+<!-- Food Grid -->
+{% if foods %}
+<div class="grid-cards">
+    {% for food in foods %}
+    <div class="food-card-enhanced">
+        <!-- Calorie ring badge -->
+        <div class="cal-ring">
+            <i class="fa-solid fa-fire" style="color:#FCA5A5;"></i> {{ food.calories }} kcal
+        </div>
+
+        <!-- Diet tag -->
+        <span class="diet-tag {% if food.diet_type == 'Weight Loss' %}weight-loss{% elif food.diet_type == 'Weight Gain' %}weight-gain{% else %}fitness{% endif %}">
+            {{ food.diet_type }}
+        </span>
+
+        <!-- Food image -->
+        <div class="food-img-container">
+            {% if food.image and 'http' in food.image %}
+            <img src="{{ food.image }}" alt="{{ food.food_name }}" loading="lazy">
+            {% else %}
+            <i class="fa-solid fa-utensils"></i>
+            {% endif %}
+        </div>
+
+        <div class="food-details">
+            <h3 class="food-name">{{ food.food_name }}</h3>
+            <div class="food-meta" style="margin-bottom:0.5rem;">
+                <span class="food-restaurant">
+                    <i class="fa-solid fa-store" style="font-size:0.75rem;"></i> {{ food.restaurant.name }}
+                </span>
+                <span class="food-calories">
+                    <i class="fa-solid fa-fire" style="color:#EF4444;"></i> {{ food.calories }} kcal
+                </span>
+            </div>
+            
+            <div style="display:flex; gap:0.5rem; font-size:0.75rem; color:var(--text-muted); background:#f9fafb; padding:0.4rem; border-radius:6px; margin-bottom:0.5rem; justify-content:space-around;">
+                <div><strong style="color:var(--text-color);">P:</strong> {{ food.protein }}g</div>
+                <div><strong style="color:var(--text-color);">C:</strong> {{ food.carbs }}g</div>
+                <div><strong style="color:var(--text-color);">F:</strong> {{ food.fat }}g</div>
+            </div>
+
+            <!-- Macro bar (visual calorie indicator) -->
+            <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted); margin-top:0.5rem;">
+                    <span>Calorie Density</span>
+                    <span>{% if food.calories < 300 %}Low{% elif food.calories < 600 %}Med{% else %}High{% endif %}</span>
+                </div>
+                <div class="macro-bar">
+                    <div class="macro-fill"
+                         style="width:{{ [10, [100, (food.calories / 10)|int]|min]|max }}%;
+                                background:{% if food.calories < 300 %}var(--health-color){% elif food.calories < 600 %}#F59E0B{% else %}#EF4444{% endif %};">
+                    </div>
+                </div>
+            </div>
+
+            <div class="food-footer">
+                <div>
+                    <div class="food-price">${{ "%.2f"|format(food.price) }}</div>
+                    <div style="font-size:0.72rem; color:var(--text-muted);">{{ food.category }}</div>
+                </div>
+                <button class="add-cart-btn" data-food-id="{{ food.food_id }}">
+                    <i class="fa-solid fa-cart-plus"></i> Add
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-cart-state">
+    <div class="empty-cart-icon"><i class="fa-solid fa-plate-wheat"></i></div>
+    <h3>No Foods for This Filter</h3>
+    <p>Try a different goal tab above.</p>
+</div>
+{% endif %}
+
+{% endblock %}

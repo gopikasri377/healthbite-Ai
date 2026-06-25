@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Bite – Complete Payment{% endblock %}
+
+{% block content %}
+<div class="payment-card">
+    <h1 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Secure Checkout Portal</h1>
+    <p style="color: var(--text-muted); font-size: 0.95rem;">Order Reference: <strong>#{{ order.order_id }}</strong></p>
+    
+    <div style="background-color: var(--bg-light); border-radius: 12px; padding: 1.5rem; margin: 1.5rem 0; text-align: center;">
+        <span style="font-size: 0.9rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Amount to Pay</span>
+        <span style="font-size: 2.2rem; font-weight: 800; color: var(--text-main);">${{ "%.2f"|format(order.amount) }}</span>
+    </div>
+
+    {% if error %}
+        <div class="error-message" style="margin-bottom: 1.5rem;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ error }}</span>
+        </div>
+    {% endif %}
+
+    <!-- Loader Screen (Initially Hidden) -->
+    <div class="payment-loader">
+        <div class="spinner"></div>
+        <h3 style="margin-top: 1.5rem;">Authorizing Transaction</h3>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.25rem;">Processing order with payment bank. Do not close or refresh this tab.</p>
+    </div>
+
+    <!-- Payment Choice Simulators -->
+    <form id="mock-payment-form" action="{{ url_for('process_payment', order_id=order.order_id) }}" method="POST">
+        <div class="payment-options-grid">
+            <p style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">Simulate payment gateway interaction:</p>
+            
+            <button type="submit" name="payment_status" value="success" class="payment-btn success-simulation">
+                <i class="fa-solid fa-circle-check" style="color: var(--health-color); font-size: 1.25rem;"></i>
+                Simulate Payment Success
+            </button>
+            
+            <button type="submit" name="payment_status" value="fail" class="payment-btn failure-simulation">
+                <i class="fa-solid fa-circle-xmark" style="color: #EF4444; font-size: 1.25rem;"></i>
+                Simulate Payment Failure
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

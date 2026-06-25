@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bite Admin – Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="auth-wrapper" style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);">
+<div class="auth-container" style="max-width: 420px;">
+    <div class="auth-header" style="background: linear-gradient(135deg, #1E293B, #334155);">
+        <div style="width:56px; height:56px; background:linear-gradient(135deg,var(--primary-color),var(--health-color)); border-radius:14px; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; font-size:1.75rem; color:white;">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h1 style="font-size:1.6rem;">Admin Panel</h1>
+        <p>Smart Bite Administration</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat, msg in messages %}
+            <div class="error-message" style="margin: 1rem 1.5rem 0;">
+                <i class="fa-solid fa-circle-exclamation"></i> {{ msg }}
+            </div>
+        {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="auth-form-container">
+        <form class="auth-form active" action="{{ url_for('admin_login') }}" method="POST">
+            <div class="form-group">
+                <label for="admin-email">Admin Email</label>
+                <input type="email" id="admin-email" name="email" class="form-input" placeholder="admin@smartbite.com" required>
+            </div>
+            <div class="form-group">
+                <label for="admin-pass">Admin Password</label>
+                <input type="password" id="admin-pass" name="password" class="form-input" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-submit" style="background: linear-gradient(135deg, #1E293B, #334155);">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In to Admin
+            </button>
+        </form>
+        <div style="text-align:center; margin-top:1.5rem;">
+            <a href="{{ url_for('index') }}" style="color:var(--text-muted); font-size:0.85rem; text-decoration:none;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Smart Bite
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Bite – Page Not Found</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--bg-light); }
+        .error-page { text-align: center; padding: 3rem 2rem; max-width: 480px; }
+        .error-code { font-size: 8rem; font-weight: 900; background: linear-gradient(135deg, var(--primary-color), var(--health-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+        .error-title { font-size: 1.75rem; margin: 1rem 0 0.5rem; }
+        .error-msg { color: var(--text-muted); margin-bottom: 2rem; }
+    </style>
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-code">404</div>
+        <h1 class="error-title">Page Not Found</h1>
+        <p class="error-msg">Looks like this dish isn't on our menu. The page you're looking for doesn't exist.</p>
+        <a href="{{ url_for('index') }}" class="btn-submit" style="display:inline-block; text-decoration:none; padding: 0.85rem 2rem; border-radius:10px;">
+            <i class="fa-solid fa-house"></i> Back to Home
+        </a>
+    </div>
+</body>
+</html>
